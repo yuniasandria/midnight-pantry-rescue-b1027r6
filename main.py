@@ -27,11 +27,15 @@ def targets():
         else:
             paths.append(os.path.join(entry_out, "entry.txt"))
     paths.append(os.path.join(os.getcwd(), "entry.txt"))
+    # Dedupe by normalized absolute path so aliases of the same
+    # destination (relative vs absolute, "./" segments, duplicate
+    # MAKEFUN_OUTPUT_DIR / ENTRY_OUT) are written only once.
     seen, unique = set(), []
     for p in paths:
-        if p not in seen:
-            seen.add(p)
-            unique.append(p)
+        key = os.path.normpath(os.path.abspath(p))
+        if key not in seen:
+            seen.add(key)
+            unique.append(key)
     return unique
 
 
